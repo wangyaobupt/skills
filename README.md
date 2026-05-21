@@ -10,15 +10,13 @@ controlled here and symlinked into each runtime's global skill directory.
 | `shared/`   | `~/.claude/skills` **and** `~/.codex/skills` |
 | `claude/`   | `~/.claude/skills`                      |
 | `codex/`    | `~/.codex/skills`                       |
-| `optional/` | not installed — kept here for safekeeping only |
 
 Current skills:
 
 - `shared/git-worktree`, `shared/tdd`
-- `claude/playwright-cli`
+- `claude/implement-from-doc`
 - `codex/async_explore`, `codex/design`, `codex/investigate`,
   `codex/evaluate-episode-builder-discharge-summary`
-- `optional/implement-from-doc`
 
 ## Install
 
@@ -36,8 +34,8 @@ adding, moving, or renaming a skill.
 2. Run `./install.sh`.
 3. Commit.
 
-To promote an `optional/` or `codex/`-only skill so Claude Code sees it too,
-move its folder into `shared/` and re-run `./install.sh`.
+To make a `codex/`-only skill available to Claude Code too, move its folder
+into `shared/` and re-run `./install.sh`.
 
 ## Not managed here
 
