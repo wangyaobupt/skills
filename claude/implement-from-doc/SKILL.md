@@ -54,32 +54,13 @@ Stop conditions, forbidden actions, and the report contract are at the end.
 
 ## Phase 0: Pre-flight Checks (CRITICAL)
 
-Codex-in-docker is fragile. Run these checks before launching any container. Abort with a clear message if any fail — do **not** start phase work on a host that will corrupt the build.
-
-```bash
-# Disk: <2GB free corrupts Docker overlay2 when codex re-runs pip install -e .[all]
-diskutil info / | grep -i "free space"      # require ≥ 2 GB
-
-# Docker daemon up
-docker info >/dev/null
-
-# Codex image responds
-docker compose run --rm codex codex --version
-
-# Stale broker socket from a prior suspended laptop session
-ls ~/.codex/companion 2>/dev/null            # if broker.json exists with dead PID, clean it
-```
-
-If broker state is stale, remove `broker.json` and the socket dir before continuing. Do NOT skip pre-flight. Memory entries on these failure modes:
-
-* `feedback_codex_docker_disk_full_recovery.md`
-* `feedback_codex_broker_dies_on_suspend.md`
-* `feedback_codex_docker_no_bypass.md` (no `--dangerously-bypass-approvals-and-sandbox`)
-* `feedback_codex_docker_conda_path.md` (`bash -lc` loses conda; use `bash -c` or absolute `/opt/conda/envs/cot-<slug>/bin/python`)
+read the 'agent-docker' skills, lauch a pilot run for the docker image you used, ensure you can lauch codex in the docker.
 
 ---
 
 ## Phase 1: Create Worktree
+
+If no worktree is assigned, then proceed this step, otherwise, skip it.
 
 Defer to the **`git-worktree`** skill. Pass a slug derived from the doc filename.
 
