@@ -81,26 +81,33 @@ Confirm the new worktree appears and is attached to the intended branch.
 
 Inside the new worktree, share config but keep mutable runtime artifacts separate.
 
-#### 5.1 Shared config via symlink
+#### 5.1 Config & agent files — real, per-worktree (no symlinks)
 
-Create symbolic links so the worktree shares config and agent behavior with the main repo:
+**Do NOT symlink `conf/` or `.claude/`.** Both are git-tracked, so `git worktree add` already
+checks them out as **real, independent files** in the new worktree — each worktree gets its own
+copy, which is what we want. Symlinking them back to the main repo is now actively wrong:
+
+* git refuses to write a tracked file through a leading symlink, so any later merge/checkout
+  that touches a tracked file (`conf/config.yaml`, `.claude/settings.json`) breaks; and
+* because the path already exists from checkout, `ln -s ../../conf .../conf` (or `.../.claude`)
+  drops a broken nested `conf/conf` (or `.claude/.claude`) loop link inside the real dir.
+
+Provided per-worktree automatically by checkout (treat as ordinary tracked files; if one
+diverges it's just a normal edit on that branch — they rarely change):
+
+* `conf/config.yaml` — model selection only. The secret VALUE is an env var (e.g.
+  `COT_OPENROUTER_API_KEY`, named in the file via `api_key_name_in_env`), inherited automatically.
+* `.claude/settings.json`, `CLAUDE.md` / `AGENTS.md`.
+
+**Gitignored local files are NOT checked out.** A new worktree starts clean (e.g. fresh
+permission prompts, no local-only skills). Copy them in *only if this worktree needs them* —
+copy, don't symlink, so the worktree stays independent:
 
 ```bash
-ln -s ../../conf .worktrees/<task-slug>/conf
-ln -s ../../.claude .worktrees/<task-slug>/.claude
+cp conf/*.local.yaml conf/secrets.yaml .worktrees/<task-slug>/conf/    2>/dev/null || true  # local secret overrides
+cp .claude/settings.local.json         .worktrees/<task-slug>/.claude/ 2>/dev/null || true  # local permission allowlist
+cp -r .claude/skills                   .worktrees/<task-slug>/.claude/ 2>/dev/null || true  # untracked project-local skills
 ```
-
-If `CLAUDE.md` exists and should stay shared, also symlink it:
-
-```bash
-ln -s ../../CLAUDE.md .worktrees/<task-slug>/CLAUDE.md
-```
-
-Notes:
-
-* symlinking `conf/` keeps project config in sync
-* symlinking `.claude/` keeps settings, hooks, skills, and local behavior aligned
-* symlinking `CLAUDE.md` keeps project instructions aligned across worktrees
 
 #### 5.2 Copy mutable runtime directories
 
